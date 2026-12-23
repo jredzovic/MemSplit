@@ -10,7 +10,7 @@ from napari.layers import Labels
 from qtpy.QtWidgets import (
     QWidget, QVBoxLayout, QRadioButton, QListWidget, QLabel,
     QPushButton, QSpinBox, QDoubleSpinBox, QComboBox,
-    QMessageBox, QFileDialog, QFrame, QCheckBox
+    QMessageBox, QFileDialog, QFrame, QCheckBox, QScrollArea
 )
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QKeyEvent
@@ -565,9 +565,23 @@ class LabelPickerWidget(QWidget):
         )
 
 
+def add_label_toolkit(viewer: napari.Viewer):
+    """Keep the viewer resizable when the toolkit is taller than the screen."""
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    toolkit = LabelPickerWidget(viewer)
+    scroll.setWidget(toolkit)
+    viewer.window.add_dock_widget(scroll, name="Label Toolkit")
+    # Leave room for the vertical scrollbar without clipping controls.
+    scroll.setMinimumWidth(
+        toolkit.minimumSizeHint().width()
+        + scroll.verticalScrollBar().sizeHint().width()
+        + 2 * scroll.frameWidth()
+    )
+
+
 # Optional: standalone testing entry point
 if __name__ == "__main__":
     viewer = napari.Viewer()
-    widget = LabelPickerWidget(viewer)
-    viewer.window.add_dock_widget(widget, name="Label Toolkit")
+    add_label_toolkit(viewer)
     napari.run()
